@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <title>Plan 060 – Snatch (Single File)</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#111826;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --accent:#ff8a00;
+      --ok:#22c55e;
+      --bad:#ef4444;
+      --line:rgba(148,163,184,.18);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 700px at 20% -10%, rgba(255,138,0,.12), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(34,197,94,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+    .wrap{
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+    }
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding: 10px 2px 12px;
+    }
+    .title{ display:flex; flex-direction:column; gap:2px; }
+    .title h1{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+      font-weight: 750;
+    }
+    .title .sub{ font-size:12px; color:var(--muted); }
+    .pill{
+      border:1px solid var(--line);
+      background: rgba(17,24,38,.6);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size:12px;
+      color: var(--muted);
+      display:flex; gap:8px; align-items:center;
+      box-shadow: var(--shadow);
+      user-select:none;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 820px){
+      .grid{ grid-template-columns: 1.15fr .85fr; align-items:start; }
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(17,24,38,.85), rgba(17,24,38,.65));
+      border:1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding: 12px 14px 10px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .card .hd .k{ display:flex; flex-direction:column; gap:2px; }
+    .card .hd .k .h{ font-weight: 750; font-size: 14px; }
+    .card .hd .k .m{ color: var(--muted); font-size: 12px; line-height: 1.3; }
+    .card .bd{ padding: 14px; }
+    .big{ display:grid; gap: 10px; }
+    .statRow{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .stat{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-height: 62px;
+    }
+    .stat .lab{ color: var(--muted); font-size: 11px; }
+    .stat .val{ font-size: 18px; font-weight: 800; letter-spacing: .2px;}
+    .timerBox{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      display:grid;
+      gap: 10px;
+      position: relative;
+    }
+
+    /* ARM INDICATOR */
+    .armRow{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      margin-bottom: 2px;
+    }
+    .armChip{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      box-shadow: 0 10px 20px rgba(0,0,0,.12);
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .armChip .label{ font-size: 11px; color: var(--muted); font-weight: 850; letter-spacing:.2px; }
+    .armChip .arm{
+      font-size: 16px;
+      font-weight: 1000;
+      letter-spacing:.4px;
+    }
+    .armChip .arm .side{
+      display:inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      min-width: 42px;
+      text-align:center;
+    }
+    .armChip .arm .L{ color: rgba(255,138,0,.95); }
+    .armChip .arm .R{ color: rgba(34,197,94,.95); }
+
+    .armBtns{
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+    }
+
+    .clock{ display:grid; gap:6px; }
+    .clock .main{
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: .6px;
+      line-height: 1;
+    }
+    .clock .mini{
+      display:flex; gap:10px; flex-wrap:wrap;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .progressbar{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148,163,184,.12);
+      overflow:hidden;
+      border:1px solid var(--line);
+    }
+    .progressbar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(255,138,0,.95), rgba(34,197,94,.9));
+      border-radius: 999px;
+      transition: width .18s linear;
+    }
+    .btnRow{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .btnRow3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+    }
+    button{
+      appearance:none;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 12px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.18);
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{ transform: translateY(1px); }
+    .primary{
+      background: linear-gradient(180deg, rgba(255,138,0,.95), rgba(255,138,0,.72));
+      border-color: rgba(255,138,0,.35);
+      color:#0b0f14;
+    }
+    .danger{
+      background: linear-gradient(180deg, rgba(239,68,68,.95), rgba(239,68,68,.65));
+      border-color: rgba(239,68,68,.30);
+      color:#0b0f14;
+    }
+    .ghost{ background: transparent; }
+    .tiny{
+      font-size: 12px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-weight: 750;
+      box-shadow:none;
+    }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .field{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:6px;
+      margin-bottom: 10px;
+    }
+    label{ font-size: 12px; color: var(--muted); }
+    input, select{
+      width:100%;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      padding: 12px 12px;
+      font-weight: 750;
+      outline:none;
+    }
+    input::placeholder{ color: rgba(148,163,184,.6); }
+    .divider{ height:1px; background: var(--line); margin: 12px 0; }
+    .log{
+      display:grid; gap:10px;
+      max-height: 360px;
+      overflow:auto;
+      padding-right: 4px;
+    }
+    .entry{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .entry .top{
+      display:flex; justify-content:space-between; gap:10px; align-items:center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .entry .mid{
+      display:flex; justify-content:space-between; gap:10px; align-items:baseline;
+    }
+    .entry .mid .a{ font-weight: 900; font-size: 14px; }
+    .entry .mid .b{
+      font-weight: 900; font-size: 14px;
+      color: rgba(34,197,94,.95);
+    }
+    .entry .mid .b.bad{ color: rgba(239,68,68,.95); }
+    .note{ font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .badge{
+      font-size: 11px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .modal{
+      position:fixed; inset:0;
+      display:none;
+      background: rgba(0,0,0,.6);
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal.show{ display:flex; align-items:flex-end; justify-content:center; }
+    .sheet{
+      width:min(820px, 100%);
+      background: linear-gradient(180deg, rgba(17,24,38,.98), rgba(17,24,38,.88));
+      border:1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .sheet .shd{
+      padding: 12px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+    }
+    .sheet .shd .ttl{ font-weight: 900; }
+    .sheet .sbd{ padding: 14px; }
+    .toggle{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding: 10px 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+    .toggle .t{ display:flex; flex-direction:column; gap:2px; }
+    .toggle .t .h{ font-weight: 850; font-size: 13px; }
+    .toggle .t .m{ font-size: 12px; color: var(--muted); }
+    .switch{
+      width: 48px; height: 28px; border-radius: 999px;
+      background: rgba(148,163,184,.20);
+      border:1px solid var(--line);
+      position:relative; cursor:pointer; flex:0 0 auto;
+    }
+    .switch::after{
+      content:"";
+      position:absolute; top:3px; left:3px;
+      width:22px; height:22px; border-radius:999px;
+      background: rgba(229,231,235,.95);
+      transition: all .18s ease;
+    }
+    .switch.on{
+      background: rgba(34,197,94,.25);
+      border-color: rgba(34,197,94,.25);
+    }
+    .switch.on::after{ left: 23px; background: rgba(34,197,94,.95); }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+
+    /* SET NOW FLASH */
+    .flash{
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      display: none;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding: 10px;
+      background: rgba(0,0,0,.35);
+      backdrop-filter: blur(2px);
+    }
+    .flash.show{ display:flex; animation: pop .22s ease-out; }
+    .flash .box{
+      width: 100%;
+      max-width: 520px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,138,0,.18), rgba(17,24,38,.92));
+      box-shadow: 0 20px 60px rgba(0,0,0,.55);
+      padding: 16px 14px;
+      display:grid;
+      gap:8px;
+    }
+    .flash .bigTxt{
+      font-size: 32px;
+      font-weight: 1000;
+      letter-spacing: .6px;
+      line-height: 1;
+    }
+    .flash .subTxt{
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+    @keyframes pop{
+      from{ transform: scale(.985); opacity: .0; }
+      to{ transform: scale(1); opacity: 1; }
+    }
+
+    /* STOP REASON SHEET */
+    .reasonGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    @media (min-width: 560px){
+      .reasonGrid{ grid-template-columns: 1fr 1fr; }
+    }
+    .reasonBtn{
+      text-align:left;
+      padding: 14px 14px;
+      border-radius: 16px;
+      font-weight: 950;
+      letter-spacing: .2px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 20px rgba(0,0,0,.18);
+    }
+    .reasonBtn .small{
+      display:block;
+      font-size: 12px;
+      margin-top: 4px;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .reasonBtn.primary2{
+      border-color: rgba(255,138,0,.35);
+      background: linear-gradient(180deg, rgba(255,138,0,.12), rgba(255,255,255,.03));
+    }
+    .reasonBtn.danger2{
+      border-color: rgba(239,68,68,.30);
+      background: linear-gradient(180deg, rgba(239,68,68,.12), rgba(255,255,255,.03));
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Plan 060 – Snatch</h1>
+        <div class="sub">Clean • Mobile • Wake Lock • Beep • Auto progressie • Arm-indicator</div>
+      </div>
+      <div class="row">
+        <div id="statusPill" class="pill" title="Tik voor instellingen">⚙️ <span id="pillText">Instellingen</span></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: SESSION -->
+      <section class="card">
+        <div class="hd">
+          <div class="k">
+            <div class="h">Vandaag</div>
+            <div class="m" id="planLine">—</div>
+          </div>
+          <div class="row">
+            <span class="badge" id="badgePhase">Phase —</span>
+            <span class="badge" id="badgeWeek">Week —</span>
+            <span class="badge" id="badgeSess">Sess —</span>
+          </div>
+        </div>
+
+        <div class="bd big">
+          <div class="statRow">
+            <div class="stat">
+              <div class="lab">Bell (kg)</div>
+              <div class="val" id="statBell">—</div>
+            </div>
+            <div class="stat">
+              <div class="lab">Density</div>
+              <div class="val" id="statDensity">—</div>
+            </div>
+            <div class="stat">
+              <div class="lab">Doel sessie (min)</div>
+              <div class="val" id="statTarget">—</div>
+            </div>
+            <div class="stat">
+              <div class="lab">Sets per min</div>
+              <div class="val" id="statSetsPerMin">—</div>
+            </div>
+          </div>
+
+          <div class="timerBox" id="timerBox">
+            <div class="armRow">
+              <div class="armChip" id="armChip" title="Tik om arm te wisselen (alleen als je fout zit)">
+                <span class="label">ARM NU</span>
+                <span class="arm mono"><span id="armSide" class="side L">L</span></span>
+              </div>
+              <div class="armBtns">
+                <button id="btnFlipArm" class="tiny">↔︎ Flip</button>
+                <button id="btnSetLeft" class="tiny">L</button>
+                <button id="btnSetRight" class="tiny">R</button>
+              </div>
+            </div>
+
+            <div class="clock">
+              <div class="main mono" id="clockMain">00:00</div>
+              <div class="mini">
+                <span>Volgende set in: <span class="mono" id="nextSetIn">—</span></span>
+                <span>Sets: <span class="mono" id="setsDone">0</span></span>
+                <span>Totaal reps: <span class="mono" id="repsDone">0</span></span>
+              </div>
+            </div>
+
+            <div class="progressbar" aria-label="progress">
+              <div id="bar"></div>
+            </div>
+
+            <div class="btnRow">
+              <button id="btnStart" class="primary">Start</button>
+              <button id="btnStop" class="danger" disabled>Stop</button>
+            </div>
+
+            <div class="btnRow3">
+              <button id="btnBeep" class="tiny">🔊 Test beep</button>
+              <button id="btnSkip" class="tiny">⏭️ Skip set</button>
+              <button id="btnUndo" class="tiny">↩️ Undo set</button>
+            </div>
+
+            <div class="note" id="sessionHint">
+              Regels: 5 reps per set • Arm wisselt per set • Stop bij talk-test fail, power drop, techniek change.
+            </div>
+
+            <!-- SET NOW flash overlay -->
+            <div class="flash" id="flash">
+              <div class="box">
+                <div class="bigTxt">SET NOW</div>
+                <div class="subTxt">5 snatches • Arm: <span class="mono" id="flashArm">L</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LOG -->
+      <aside class="card">
+        <div class="hd">
+          <div class="k">
+            <div class="h">Log</div>
+            <div class="m">Laatste sessies + auto progressie</div>
+          </div>
+          <button id="btnExport" class="tiny">Export</button>
+        </div>
+        <div class="bd">
+          <div class="log" id="logList"></div>
+          <div class="divider"></div>
+          <div class="row">
+            <button id="btnReset" class="tiny">Reset alles</button>
+            <button id="btnImport" class="tiny">Import</button>
+            <button id="btnFastForward" class="tiny">↪︎ Force next</button>
+          </div>
+          <div class="note" style="margin-top:10px">
+            “Force next” is er voor als je de weekindeling handmatig wil doorschuiven (bijv. vakantie/ziek).
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- SETTINGS SHEET -->
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <div class="shd">
+        <div class="ttl">Instellingen</div>
+        <button id="btnClose" class="tiny">Sluit</button>
+      </div>
+      <div class="sbd">
+        <div class="field">
+          <label>Test bell (kg) waarmee je ~100 reps / 5 min haalt (TSC-stijl)</label>
+          <input id="inTestBell" type="number" min="4" step="2" placeholder="bijv. 24" />
+        </div>
+
+        <div class="field">
+          <label>Plan 060 bell (kg) (65–75% van test bell)</label>
+          <input id="inPlanBell" type="number" min="4" step="2" placeholder="bijv. 16" />
+        </div>
+
+        <div class="field">
+          <label>Fase</label>
+          <select id="selPhase">
+            <option value="1">Phase I — 5 reps / 30 sec</option>
+            <option value="2">Phase II — 5 reps / 20 sec</option>
+            <option value="3">Phase III (optioneel) — 5 reps / 15 sec</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Start target (min) voor Phase I (20–40)</label>
+          <input id="inP1Target" type="number" min="10" max="40" step="1" placeholder="20" />
+        </div>
+
+        <div class="toggle">
+          <div class="t">
+            <div class="h">Wake Lock</div>
+            <div class="m">Scherm blijft aan tijdens sessie</div>
+          </div>
+          <div id="swWake" class="switch"></div>
+        </div>
+
+        <div class="toggle">
+          <div class="t">
+            <div class="h">Beep</div>
+            <div class="m">Beep bij elke set + dubbel aan het einde</div>
+          </div>
+          <div id="swBeep" class="switch on"></div>
+        </div>
+
+        <div class="toggle">
+          <div class="t">
+            <div class="h">Vibratie (indien beschikbaar)</div>
+            <div class="m">Trilt bij set-beeps</div>
+          </div>
+          <div id="swVibe" class="switch on"></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="note">
+          Auto progressie (bewust conservatief):
+          <ul>
+            <li><b>Phase I</b>: 3 sessies per week op zelfde target. Als je alle 3 sessies target haalt → +2 min (max 40). Bij 40/40/40 → Phase II.</li>
+            <li><b>Phase II/III</b>: weekvolgorde wordt automatisch gekozen (60/80/100). High day bepaalt volgende week: als target gehaald → +1 min (max 40), anders target = afgeronde behaalde tijd.</li>
+          </ul>
+          Arm-indicator: start altijd met je gekozen start-arm en wisselt <b>per set</b>. Je kunt corrigeren met “Flip/L/R”.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOP REASON SHEET -->
+  <div class="modal" id="modalReason">
+    <div class="sheet">
+      <div class="shd">
+        <div class="ttl">Stop reden</div>
+        <button id="btnCloseReason" class="tiny">Sluit</button>
+      </div>
+      <div class="sbd">
+        <div class="reasonGrid">
+          <button class="reasonBtn danger2" data-reason="Talk test fail">
+            Talk test fail
+            <span class="small">Praten lukt niet meer ontspannen.</span>
+          </button>
+          <button class="reasonBtn primary2" data-reason="Power/tempo drop">
+            Power / tempo drop
+            <span class="small">Explosiviteit weg, interval niet meer “clean”.</span>
+          </button>
+          <button class="reasonBtn primary2" data-reason="Techniek change">
+            Techniek change
+            <span class="small">Compensatie, grip/route/lockout verandert.</span>
+          </button>
+          <button class="reasonBtn" data-reason="Anders">
+            Anders
+            <span class="small">Bijv. pijn, afleiding, tijd.</span>
+          </button>
+        </div>
+        <div class="divider"></div>
+        <div class="note">
+          Tip: liever “te vroeg” stoppen dan talk-test forceren. Het programma werkt alleen als het aerobe blijft.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT/IMPORT SHEET -->
+  <div class="modal" id="modalData">
+    <div class="sheet">
+      <div class="shd">
+        <div class="ttl">Data (Export / Import)</div>
+        <button id="btnCloseData" class="tiny">Sluit</button>
+      </div>
+      <div class="sbd">
+        <div class="field">
+          <label>JSON</label>
+          <textarea id="dataBox" style="width:100%; min-height:220px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--text); padding:12px; font-weight:700;"></textarea>
+        </div>
+        <div class="row">
+          <button id="btnCopy" class="tiny">Copy</button>
+          <button id="btnLoadJson" class="tiny">Import JSON</button>
+        </div>
+        <div class="note" style="margin-top:10px">
+          Tip: export even voordat je grote wijzigingen doet.
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // --------- UTIL ---------
+  const $ = (id) => document.getElementById(id);
+  const pad2 = (n) => String(n).padStart(2,'0');
+  const clamp = (v,min,max) => Math.max(min, Math.min(max, v));
+  const nowISO = () => new Date().toISOString();
+
+  function mmss(sec){
+    sec = Math.max(0, Math.floor(sec));
+    const m = Math.floor(sec/60);
+    const s = sec%60;
+    return `${pad2(m)}:${pad2(s)}`;
+  }
+
+  // --------- DEFAULT STATE ---------
+  const KEY = "plan060_state_v2";
+
+  const defaultState = () => ({
+    settings: {
+      testBell: 24,
+      planBell: 16,
+      phase: 1,          // 1,2,3
+      p1StartTargetMin: 20,
+      wakeLock: true,
+      beep: true,
+      vibe: true,
+      startArm: "L"      // "L" or "R"
+    },
+    program: {
+      phase: 1,
+      week: 1,
+      sessionInWeek: 1,     // 1..3
+      // Phase I:
+      p1TargetMin: 20,
+      p1ThisWeekHits: [false,false,false],
+      // Phase II/III:
+      permLast: null,
+      weekOrder: null,
+      highTargetMin: null,
+      lastHighCompletedMin: null
+    },
+    log: []
+  });
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const d = defaultState();
+      return {
+        ...d,
+        ...parsed,
+        settings: { ...d.settings, ...(parsed.settings||{}) },
+        program:  { ...d.program, ...(parsed.program||{}) },
+        log: Array.isArray(parsed.log) ? parsed.log : []
+      };
+    }catch(e){
+      return defaultState();
+    }
+  }
+
+  function saveState(){
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }
+
+  let state = loadState();
+
+  // --------- PLAN MATH ---------
+  function phaseSpec(phase){
+    if(phase === 1) return { name:"Phase I", intervalSec:30, label:"5 / 30s", setsPerMin:2 };
+    if(phase === 2) return { name:"Phase II", intervalSec:20, label:"5 / 20s", setsPerMin:3 };
+    return { name:"Phase III", intervalSec:15, label:"5 / 15s", setsPerMin:4 };
+  }
+
+  const PERMS = [
+    [60,80,100],
+    [80,60,100],
+    [100,80,60],
+    [100,60,80],
+    [60,100,80],
+    [80,100,60],
+  ];
+
+  function sameArr(a,b){
+    if(!a || !b) return false;
+    if(a.length !== b.length) return false;
+    for(let i=0;i<a.length;i++) if(a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function ensureWeekOrder(){
+    if(state.program.phase === 1){
+      state.program.weekOrder = [100,100,100];
+      return;
+    }
+    if(state.program.weekOrder && state.program.weekOrder.length === 3) return;
+    let pick = PERMS[Math.floor(Math.random()*PERMS.length)];
+    if(state.program.permLast){
+      let tries = 0;
+      while(sameArr(pick, state.program.permLast) && tries < 10){
+        pick = PERMS[Math.floor(Math.random()*PERMS.length)];
+        tries++;
+      }
+    }
+    state.program.weekOrder = pick;
+    state.program.permLast = pick;
+  }
+
+  function currentTargetMin(){
+    const p = state.program.phase;
+    if(p === 1) return state.program.p1TargetMin;
+    ensureWeekOrder();
+    const perc = state.program.weekOrder[state.program.sessionInWeek - 1];
+    const high = state.program.highTargetMin ?? 20;
+    return Math.max(1, Math.round(high * (perc/100)));
+  }
+
+  function currentDayPercent(){
+    const p = state.program.phase;
+    if(p === 1) return 100;
+    ensureWeekOrder();
+    return state.program.weekOrder[state.program.sessionInWeek - 1];
+  }
+
+  function isHighDay(){
+    return currentDayPercent() === 100;
+  }
+
+  function sessionMetaLine(){
+    const spec = phaseSpec(state.program.phase);
+    const pct = currentDayPercent();
+    const t = currentTargetMin();
+    const density = spec.label;
+    const bell = state.settings.planBell;
+    if(state.program.phase === 1){
+      return `${spec.name} • ${density} • ${bell}kg • Target ${t} min`;
+    }
+    return `${spec.name} • ${density} • ${bell}kg • ${pct}% dag • Target ${t} min`;
+  }
+
+  // --------- AUDIO (BEEP) ---------
+  let audioCtx = null;
+
+  function initAudio(){
+    if(audioCtx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    audioCtx = new AC();
+  }
+
+  function beep(freq=880, ms=90, gain=0.06){
+    if(!state.settings.beep) return;
+    initAudio();
+    if(!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.value = freq;
+    g.gain.value = gain;
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(t0);
+    o.stop(t0 + ms/1000);
+  }
+
+  function doubleBeep(){
+    beep(880,90,0.06);
+    setTimeout(()=>beep(660,110,0.06), 140);
+  }
+
+  function vibe(pattern=[20]){
+    if(!state.settings.vibe) return;
+    if(navigator.vibrate) navigator.vibrate(pattern);
+  }
+
+  // --------- WAKE LOCK ---------
+  let wakeLock = null;
+
+  async function requestWakeLock(){
+    if(!state.settings.wakeLock) return;
+    try{
+      if("wakeLock" in navigator){
+        wakeLock = await navigator.wakeLock.request("screen");
+      }
+    }catch(e){}
+  }
+
+  async function releaseWakeLock(){
+    try{
+      if(wakeLock){
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    }catch(e){}
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if(document.visibilityState === "visible" && running){
+      requestWakeLock();
+    }
+  });
+
+  // --------- ARM LOGIC ---------
+  function setArm(side){
+    const s = (side === "R") ? "R" : "L";
+    state.settings.startArm = s;
+    // when NOT running: this is the arm that will start next session
+    if(!running){
+      runtimeArm = s;
+      runtimeArmStart = s;
+    }
+    saveState();
+    renderArm();
+  }
+
+  function flipArm(){
+    const next = (runtimeArm === "L") ? "R" : "L";
+    runtimeArm = next;
+    renderArm();
+  }
+
+  function renderArm(){
+    const el = $("armSide");
+    el.textContent = runtimeArm;
+    el.classList.remove("L","R");
+    el.classList.add(runtimeArm);
+    $("flashArm").textContent = runtimeArm;
+  }
+
+  // --------- SET NOW FLASH ---------
+  let flashTimeout = null;
+  function showFlash(){
+    const f = $("flash");
+    f.classList.add("show");
+    if(flashTimeout) clearTimeout(flashTimeout);
+    flashTimeout = setTimeout(()=>f.classList.remove("show"), 550);
+  }
+
+  // --------- SESSION TIMER ---------
+  let running = false;
+  let tStart = 0;
+  let tickHandle = null;
+  let intervalSec = 30;
+  let targetSec = 0;
+
+  let sets = 0;
+
+  // runtime arm state
+  let runtimeArmStart = state.settings.startArm || "L";
+  let runtimeArm = runtimeArmStart;
+
+  function resetSessionRuntime(){
+    running = false;
+    tStart = 0;
+    sets = 0;
+    clearInterval(tickHandle);
+    tickHandle = null;
+    $("btnStart").disabled = false;
+    $("btnStop").disabled = true;
+    $("clockMain").textContent = "00:00";
+    $("nextSetIn").textContent = "—";
+    $("setsDone").textContent = "0";
+    $("repsDone").textContent = "0";
+    $("bar").style.width = "0%";
+    // reset arm display for next session
+    runtimeArmStart = state.settings.startArm || "L";
+    runtimeArm = runtimeArmStart;
+    renderArm();
+  }
+
+  function startSession(){
+    initAudio();
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+
+    const spec = phaseSpec(state.program.phase);
+    intervalSec = spec.intervalSec;
+    targetSec = currentTargetMin() * 60;
+
+    running = true;
+    tStart = Date.now();
+    sets = 0;
+
+    // start arm for THIS session
+    runtimeArmStart = state.settings.startArm || "L";
+    runtimeArm = runtimeArmStart;
+    renderArm();
+
+    $("btnStart").disabled = true;
+    $("btnStop").disabled = false;
+
+    requestWakeLock();
+
+    // immediate set cue + flash
+    beep(880,90,0.06);
+    vibe([15]);
+    showFlash();
+
+    tickHandle = setInterval(tick, 100);
+    tick();
+  }
+
+  function tick(){
+    if(!running) return;
+
+    const elapsedSec = (Date.now() - tStart) / 1000;
+    const remainSec = Math.max(0, targetSec - elapsedSec);
+
+    $("clockMain").textContent = mmss(remainSec);
+
+    const elapsedInt = elapsedSec % intervalSec;
+    const nextIn = intervalSec - elapsedInt;
+    $("nextSetIn").textContent = mmss(nextIn);
+
+    const newSets = Math.floor(elapsedSec / intervalSec) + 1;
+
+    if(newSets > sets){
+      // We crossed into a NEW set (including the first one when elapsedSec ~0)
+      // Arm alternates per set: set #1 = runtimeArmStart, #2 flips, #3 flips, etc.
+      sets = newSets;
+
+      const armForThisSet = (sets % 2 === 1) ? runtimeArmStart : (runtimeArmStart === "L" ? "R" : "L");
+      runtimeArm = armForThisSet;
+      renderArm();
+
+      $("setsDone").textContent = String(sets);
+      $("repsDone").textContent = String(sets * 5);
+
+      if(elapsedSec > 0.25){
+        beep(880, 80, 0.055);
+        vibe([10]);
+      }
+      showFlash();
+    }
+
+    const pct = clamp((elapsedSec / targetSec) * 100, 0, 100);
+    $("bar").style.width = pct.toFixed(1) + "%";
+
+    if(remainSec <= 0.05){
+      finishSessionAuto();
+    }
+  }
+
+  function finishSessionAuto(){
+    if(!running) return;
+    running = false;
+    clearInterval(tickHandle);
+    tickHandle = null;
+
+    doubleBeep();
+    vibe([20, 60, 20]);
+
+    releaseWakeLock();
+
+    const completedMin = currentTargetMin();
+    logSession({
+      completedMin,
+      hitTarget: true,
+      reason: "Target gehaald (auto)"
+    });
+
+    resetSessionRuntime();
+    advanceProgramAfterLog({ completedMin, hitTarget: true, wasAuto:true });
+    render();
+  }
+
+  // stop: open reason sheet, then log with selected reason
+  function stopOpenReasons(){
+    if(!running) return;
+    $("modalReason").classList.add("show");
+  }
+
+  function stopWithReason(reason){
+    if(!running) return;
+
+    running = false;
+    clearInterval(tickHandle);
+    tickHandle = null;
+
+    releaseWakeLock();
+
+    const elapsedSec = (Date.now() - tStart) / 1000;
+    const completedMin = Math.max(0, Math.round(elapsedSec / 60));
+    const hitTarget = completedMin >= currentTargetMin();
+
+    doubleBeep();
+    vibe([30]);
+
+    logSession({ completedMin, hitTarget, reason });
+
+    resetSessionRuntime();
+    advanceProgramAfterLog({ completedMin, hitTarget, wasAuto:false });
+    render();
+  }
+
+  function skipSet(){
+    if(!running) return;
+    tStart -= intervalSec * 1000;
+    tick();
+  }
+
+  function undoSet(){
+    if(!running) return;
+    tStart += intervalSec * 1000;
+    if(tStart > Date.now()) tStart = Date.now();
+    sets = 0;
+    tick();
+  }
+
+  // --------- LOG + PROGRESSION ---------
+  function logSession({completedMin, hitTarget, reason}){
+    const spec = phaseSpec(state.program.phase);
+    const entry = {
+      ts: nowISO(),
+      phase: state.program.phase,
+      week: state.program.week,
+      sessionInWeek: state.program.sessionInWeek,
+      dayPercent: currentDayPercent(),
+      intervalSec: spec.intervalSec,
+      bell: state.settings.planBell,
+      targetMin: currentTargetMin(),
+      completedMin,
+      hitTarget,
+      sets: Math.max(0, Math.round((completedMin*60) / spec.intervalSec)),
+      reps: Math.max(0, Math.round((completedMin*60) / spec.intervalSec)) * 5,
+      reason,
+      startArm: runtimeArmStart
+    };
+    state.log.unshift(entry);
+    if(state.log.length > 120) state.log.length = 120;
+    saveState();
+  }
+
+  function advanceToNextSession(){
+    state.program.sessionInWeek += 1;
+    if(state.program.sessionInWeek > 3){
+      state.program.sessionInWeek = 1;
+      state.program.week += 1;
+      state.program.weekOrder = null;
+      ensureWeekOrder();
+      state.program.p1ThisWeekHits = [false,false,false];
+    }
+  }
+
+  function advanceProgramAfterLog({completedMin, hitTarget}){
+    const p = state.program.phase;
+
+    if(p === 1){
+      state.program.p1ThisWeekHits[state.program.sessionInWeek - 1] = hitTarget;
+
+      const atEndOfWeek = (state.program.sessionInWeek === 3);
+      if(atEndOfWeek){
+        const allHit = state.program.p1ThisWeekHits.every(Boolean);
+        if(allHit){
+          state.program.p1TargetMin = Math.min(40, state.program.p1TargetMin + 2);
+        }else{
+          state.program.p1TargetMin = clamp(state.program.p1TargetMin, 20, 40);
+        }
+        if(allHit && state.program.p1TargetMin >= 40){
+          state.program.phase = 2;
+          state.settings.phase = 2;
+          state.program.highTargetMin = state.program.highTargetMin ?? 20;
+          state.program.weekOrder = null;
+        }
+      }
+      advanceToNextSession();
+      saveState();
+      return;
+    }
+
+    ensureWeekOrder();
+
+    if(isHighDay()){
+      if(state.program.highTargetMin == null){
+        state.program.highTargetMin = clamp(completedMin || 20, 10, 40);
+      }else{
+        const curHighTarget = state.program.highTargetMin;
+        if(hitTarget){
+          state.program.highTargetMin = Math.min(40, curHighTarget + 1);
+        }else{
+          state.program.highTargetMin = clamp(completedMin || curHighTarget, 10, 40);
+        }
+      }
+      state.program.lastHighCompletedMin = completedMin;
+    }
+
+    const atEndOfWeek = (state.program.sessionInWeek === 3);
+    if(atEndOfWeek){
+      state.program.weekOrder = null;
+      ensureWeekOrder();
+    }
+
+    advanceToNextSession();
+    saveState();
+  }
+
+  // --------- UI RENDER ---------
+  function renderBadges(){
+    $("badgePhase").textContent = `Phase ${state.program.phase}`;
+    $("badgeWeek").textContent  = `Week ${state.program.week}`;
+    $("badgeSess").textContent  = `Sess ${state.program.sessionInWeek}/3`;
+  }
+
+  function renderSessionStats(){
+    const spec = phaseSpec(state.program.phase);
+    const target = currentTargetMin();
+    const bell = state.settings.planBell;
+
+    $("planLine").textContent = sessionMetaLine();
+    $("statBell").textContent = `${bell} kg`;
+    $("statDensity").textContent = spec.label;
+    $("statTarget").textContent = `${target}`;
+    $("statSetsPerMin").textContent = `${spec.setsPerMin}`;
+
+    const pct = currentDayPercent();
+    if(state.program.phase === 1){
+      $("sessionHint").innerHTML = `Doel: <b>${target} min</b> • 5 reps / 30s • Arm wisselt per set.`;
+    }else{
+      const high = state.program.highTargetMin ?? "—";
+      $("sessionHint").innerHTML =
+        `Vandaag: <b>${pct}%</b> • Target <b>${target} min</b> • High target: <b>${high}</b> min • Arm wisselt per set.`;
+    }
+  }
+
+  function renderLog(){
+    const list = $("logList");
+    list.innerHTML = "";
+    const items = state.log.slice(0, 40);
+    if(items.length === 0){
+      const e = document.createElement("div");
+      e.className = "note";
+      e.textContent = "Nog geen sessies gelogd. Start je eerste sessie.";
+      list.appendChild(e);
+      return;
+    }
+    for(const it of items){
+      const d = new Date(it.ts);
+      const when = d.toLocaleString(undefined, { weekday:"short", day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" });
+
+      const box = document.createElement("div");
+      box.className = "entry";
+
+      const top = document.createElement("div");
+      top.className = "top";
+      top.innerHTML = `<span>${when}</span><span>W${it.week} • S${it.sessionInWeek} • P${it.phase} • ${it.dayPercent}%</span>`;
+
+      const mid = document.createElement("div");
+      mid.className = "mid";
+      const a = document.createElement("div");
+      a.className = "a";
+      a.textContent = `${it.bell}kg • ${it.intervalSec}s • target ${it.targetMin}m • start ${it.startArm||"L"}`;
+
+      const b = document.createElement("div");
+      b.className = "b" + (it.hitTarget ? "" : " bad");
+      b.textContent = `${it.completedMin}m • ${it.reps} reps`;
+
+      const note = document.createElement("div");
+      note.className = "note";
+      note.textContent = it.reason || "";
+
+      mid.appendChild(a);
+      mid.appendChild(b);
+      box.appendChild(top);
+      box.appendChild(mid);
+      box.appendChild(note);
+      list.appendChild(box);
+    }
+  }
+
+  function renderPill(){
+    const s = [];
+    s.push(`P${state.program.phase}`);
+    s.push(`W${state.program.week}`);
+    s.push(`S${state.program.sessionInWeek}/3`);
+    $("pillText").textContent = s.join(" • ");
+  }
+
+  function renderSettingsUI(){
+    $("inTestBell").value = state.settings.testBell ?? "";
+    $("inPlanBell").value = state.settings.planBell ?? "";
+    $("selPhase").value = String(state.settings.phase ?? state.program.phase);
+    $("inP1Target").value = state.program.p1TargetMin ?? state.settings.p1StartTargetMin ?? 20;
+
+    $("swWake").classList.toggle("on", !!state.settings.wakeLock);
+    $("swBeep").classList.toggle("on", !!state.settings.beep);
+    $("swVibe").classList.toggle("on", !!state.settings.vibe);
+  }
+
+  function render(){
+    state.program.phase = Number(state.settings.phase || state.program.phase);
+    ensureWeekOrder();
+
+    renderBadges();
+    renderSessionStats();
+    renderLog();
+    renderPill();
+    renderArm();
+    saveState();
+  }
+
+  // --------- SETTINGS MODAL ---------
+  function openSettings(){
+    renderSettingsUI();
+    $("modal").classList.add("show");
+  }
+  function closeSettings(){
+    $("modal").classList.remove("show");
+  }
+  $("statusPill").addEventListener("click", openSettings);
+  $("btnClose").addEventListener("click", closeSettings);
+  $("modal").addEventListener("click", (e)=>{ if(e.target === $("modal")) closeSettings(); });
+
+  $("inTestBell").addEventListener("change", () => {
+    state.settings.testBell = Number($("inTestBell").value || state.settings.testBell);
+    saveState(); render();
+  });
+
+  $("inPlanBell").addEventListener("change", () => {
+    state.settings.planBell = Number($("inPlanBell").value || state.settings.planBell);
+    saveState(); render();
+  });
+
+  $("selPhase").addEventListener("change", () => {
+    const v = Number($("selPhase").value);
+    state.settings.phase = v;
+    state.program.phase = v;
+    state.program.weekOrder = null;
+    ensureWeekOrder();
+    saveState(); render();
+  });
+
+  $("inP1Target").addEventListener("change", () => {
+    const v = clamp(Number($("inP1Target").value || 20), 10, 40);
+    state.program.p1TargetMin = v;
+    state.settings.p1StartTargetMin = v;
+    saveState(); render();
+  });
+
+  $("swWake").addEventListener("click", () => {
+    state.settings.wakeLock = !state.settings.wakeLock;
+    $("swWake").classList.toggle("on", state.settings.wakeLock);
+    saveState();
+  });
+
+  $("swBeep").addEventListener("click", () => {
+    state.settings.beep = !state.settings.beep;
+    $("swBeep").classList.toggle("on", state.settings.beep);
+    saveState();
+  });
+
+  $("swVibe").addEventListener("click", () => {
+    state.settings.vibe = !state.settings.vibe;
+    $("swVibe").classList.toggle("on", state.settings.vibe);
+    saveState();
+  });
+
+  // --------- ARM BUTTONS ---------
+  $("btnFlipArm").addEventListener("click", () => { flipArm(); vibe([10]); });
+  $("btnSetLeft").addEventListener("click", () => { setArm("L"); vibe([10]); });
+  $("btnSetRight").addEventListener("click", () => { setArm("R"); vibe([10]); });
+  $("armChip").addEventListener("click", () => { flipArm(); vibe([10]); });
+
+  // --------- MAIN BUTTONS ---------
+  $("btnStart").addEventListener("click", startSession);
+  $("btnStop").addEventListener("click", stopOpenReasons);
+  $("btnBeep").addEventListener("click", () => { beep(880,90,0.06); setTimeout(()=>beep(660,110,0.06), 140); vibe([10,40,10]); });
+  $("btnSkip").addEventListener("click", skipSet);
+  $("btnUndo").addEventListener("click", undoSet);
+
+  // --------- STOP REASON MODAL ---------
+  function closeReason(){
+    $("modalReason").classList.remove("show");
+  }
+  $("btnCloseReason").addEventListener("click", closeReason);
+  $("modalReason").addEventListener("click", (e)=>{ if(e.target === $("modalReason")) closeReason(); });
+  $("modalReason").querySelectorAll("[data-reason]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const reason = btn.getAttribute("data-reason") || "Stop";
+      closeReason();
+      stopWithReason(reason);
+    });
+  });
+
+  // --------- EXPORT / IMPORT ---------
+  function openDataModal(text){
+    $("dataBox").value = text || "";
+    $("modalData").classList.add("show");
+  }
+  function closeDataModal(){
+    $("modalData").classList.remove("show");
+  }
+
+  $("btnExport").addEventListener("click", () => {
+    openDataModal(JSON.stringify(state, null, 2));
+  });
+  $("btnCloseData").addEventListener("click", closeDataModal);
+  $("modalData").addEventListener("click", (e)=>{ if(e.target === $("modalData")) closeDataModal(); });
+
+  $("btnCopy").addEventListener("click", async () => {
+    try{
+      await navigator.clipboard.writeText($("dataBox").value);
+      alert("Gekopieerd.");
+    }catch(e){
+      alert("Copy niet gelukt. Selecteer en copy handmatig.");
+    }
+  });
+
+  $("btnImport").addEventListener("click", () => {
+    openDataModal("");
+  });
+
+  $("btnLoadJson").addEventListener("click", () => {
+    try{
+      const parsed = JSON.parse($("dataBox").value);
+      const d = defaultState();
+      state = {
+        ...d,
+        ...parsed,
+        settings: { ...d.settings, ...(parsed.settings||{}) },
+        program:  { ...d.program,  ...(parsed.program||{}) },
+        log: Array.isArray(parsed.log) ? parsed.log : []
+      };
+      saveState();
+      closeDataModal();
+      resetSessionRuntime();
+      render();
+      alert("Import gelukt.");
+    }catch(e){
+      alert("Ongeldige JSON.");
+    }
+  });
+
+  // --------- RESET ---------
+  $("btnReset").addEventListener("click", () => {
+    const ok = confirm("Reset alles (settings + voortgang + log)?");
+    if(!ok) return;
+    localStorage.removeItem(KEY);
+    state = defaultState();
+    resetSessionRuntime();
+    render();
+  });
+
+  // --------- FORCE NEXT ---------
+  $("btnFastForward").addEventListener("click", () => {
+    const ok = confirm("Volgende sessie/ week forceren?");
+    if(!ok) return;
+    // advance without logging
+    state.program.sessionInWeek += 1;
+    if(state.program.sessionInWeek > 3){
+      state.program.sessionInWeek = 1;
+      state.program.week += 1;
+      state.program.weekOrder = null;
+      ensureWeekOrder();
+      state.program.p1ThisWeekHits = [false,false,false];
+    }
+    saveState();
+    render();
+  });
+
+  // --------- BOOT ---------
+  if(!state.program.p1TargetMin) state.program.p1TargetMin = state.settings.p1StartTargetMin || 20;
+  ensureWeekOrder();
+  resetSessionRuntime();
+  render();
+})();
+</script>
+</body>
+</html>
